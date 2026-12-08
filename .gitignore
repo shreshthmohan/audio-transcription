@@ -1,0 +1,22 @@
+# Client data: recordings go in private/audio/, transcripts in private/transcripts/.
+# Never commit this folder.
+private/
+
+# Safety net: audio and video files anywhere else in the project
+*.mp3
+*.m4a
+*.wav
+*.mp4
+*.mov
+*.aac
+*.ogg
+*.opus
+*.flac
+*.webm
+*.wma
+*.aiff
+*.aif
+*.mkv
+
+# macOS
+.DS_Store
