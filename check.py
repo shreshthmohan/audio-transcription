@@ -1,6 +1,6 @@
 """Check the quality of a transcript without printing any of its text.
 
-Usage: python3 check.py transcripts/<name>.json
+Usage: python3 check.py private/<name>/transcripts/<name>.json
 """
 
 import json

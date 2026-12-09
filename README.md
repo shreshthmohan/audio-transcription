@@ -28,29 +28,47 @@ files are never committed.
 
 ```
 private/
-├── audio/         ← put recordings here
-└── transcripts/   ← the script writes transcripts here
+├── inbox/                              ← put new recordings here (any file name)
+└── client-a-oct-9/                       ← one folder for each transcribed recording
+    ├── client-a-oct-9.wav                ← the audio
+    ├── info.json                       ← original file name, and when and how it was transcribed
+    └── transcripts/
+        └── client-a-oct-9.{srt,vtt,json,tsv,txt}
 ```
 
-## Transcribe a file
+The folder name is the original file name in kebab case: lowercase, with each
+space or special character changed to `-`. For example, `Client A, Oct 9.wav`
+becomes `client-a-oct-9`. The original name is kept in `info.json`.
 
-1. Put the audio file in `private/audio/`. Most formats work (MP3, M4A, WAV, MP4).
-   Use a file name without the client's name, for example:
+A file that is still in `inbox/` is not transcribed yet. The script moves the audio
+out of `inbox/` only after the transcription is successful. If the transcription
+fails or you stop it (Ctrl-C), the file stays in `inbox/`.
+
+## Transcribe files
+
+1. Put the audio files in `private/inbox/`. Most formats work (MP3, M4A, WAV, MP4).
+
+2. Run the script:
 
    ```bash
-   mv ~/Downloads/recording.mp3 private/audio/client-A-session-01.mp3
+   ./transcribe.sh                        # all files in private/inbox/
+   ./transcribe.sh "Client A, Oct 9.wav"    # one file in private/inbox/ (the name is sufficient)
+   ./transcribe.sh ~/Downloads/rec.m4a    # a file in a different folder (it is also moved)
+   ./transcribe.sh client-a-oct-9           # transcribe a finished recording again
    ```
 
-2. Run the script. You can give only the file name:
+   If a file name has spaces, put quotes around it.
 
-   ```bash
-   ./transcribe.sh client-A-session-01.mp3
-   ```
-
-   A progress bar shows in the terminal. A 1-hour recording takes about
+   Before the transcription starts, the script shows each step (loading the model,
+   decoding the audio, detecting the language). Then a progress bar shows how much
+   of the audio is done and the time that remains. A 1-hour recording takes about
    2 to 3 minutes on an M-series Mac.
 
-3. Get the results from `private/transcripts/`:
+   If `private/<name>/` already exists, the script skips the new file. To transcribe
+   a finished recording again (for example, with different options), give its folder
+   name. This replaces its transcripts.
+
+3. Get the results from `private/<name>/transcripts/`:
 
    | File | Contents |
    |---|---|
@@ -64,7 +82,7 @@ private/
 Run this command. It shows counts only, not the text of the transcript:
 
 ```bash
-python3 check.py private/transcripts/client-A-session-01.json
+python3 check.py private/client-a-session-01/transcripts/client-a-session-01.json
 ```
 
 | Result | What it means |
@@ -79,7 +97,8 @@ python3 check.py private/transcripts/client-A-session-01.json
 Add options after the file name:
 
 ```bash
-./transcribe.sh session.mp3 --language en --word-timestamps True
+./transcribe.sh --language en --word-timestamps True                # all files in the inbox
+./transcribe.sh client-a-session-01 --language hi                   # a finished recording again
 ```
 
 | Option | Use it when |
@@ -101,11 +120,11 @@ uvx --python 3.12 --from mlx-whisper mlx_whisper --help
 To test settings on the first 5 minutes of a long recording, make a short copy:
 
 ```bash
-ffmpeg -i private/audio/session.mp3 -t 300 -c copy private/audio/sample.mp3
+ffmpeg -i "private/inbox/session.mp3" -t 300 -c copy private/inbox/sample.mp3
 ./transcribe.sh sample.mp3
 ```
 
-Delete `private/audio/sample.mp3` and `private/transcripts/sample.*` when you are done.
+Delete the `private/sample/` folder when you are done.
 
 ## Limits
 
@@ -127,7 +146,7 @@ Client recordings and transcripts are confidential. Follow these rules:
 2. **Do not show transcript text to an AI assistant** (such as Claude Code)
    unless you agree to send that text to the assistant's company. Use `check.py`,
    which shows only counts.
-3. **Delete test files** (sample clips and their transcripts) when you are done.
+3. **Delete test files** (sample folders) when you are done.
 4. **Delete the original** in Downloads, in the recording app, or in cloud storage
    if you do not need it there.
 5. **Exclude this folder from Spotlight** if necessary: System Settings → Spotlight →

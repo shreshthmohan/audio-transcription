@@ -1,4 +1,4 @@
-# Client data: recordings go in private/audio/, transcripts in private/transcripts/.
+# Client data: recordings go in private/inbox/, then each one moves to private/<name>/.
 # Never commit this folder.
 private/
 
@@ -17,6 +17,11 @@ private/
 *.aiff
 *.aif
 *.mkv
+
+# Safety net: subtitle and transcript files anywhere else in the project
+*.srt
+*.vtt
+*.tsv
 
 # macOS
 .DS_Store
